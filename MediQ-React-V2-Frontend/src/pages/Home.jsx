@@ -307,6 +307,8 @@ const Home = () => {
         <div className="nav-links">
           <a
             href={AI_HEALTHCARE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="nav-pill nav-pill-ai"
             title="AI Clinical Hub: LLM Chat, Image Disease Prediction, Doctor Report Analysis, Precautions & Voice Symptom Input"
           >
