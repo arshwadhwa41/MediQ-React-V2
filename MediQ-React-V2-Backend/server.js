@@ -73,8 +73,8 @@ app.patch('/api/tokens/:id/status', async (req, res) => {
 const frontendDistPath = path.resolve(__dirname, '../MediQ-React-V2-Frontend/dist');
 app.use(express.static(frontendDistPath));
 
-// SPA fallback for React Router routes (after all /api routes)
-app.get('*', (req, res) => {
+// SPA fallback for React Router routes (compatible with Express v5)
+app.use((req, res) => {
   if (req.path.startsWith('/api')) {
     return res.status(404).json({ message: 'API route not found' });
   }
