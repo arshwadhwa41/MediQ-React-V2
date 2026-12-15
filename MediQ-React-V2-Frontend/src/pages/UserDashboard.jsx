@@ -1,16 +1,19 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
-import { app } from '../services/firebase';
-import './UserDashboard.css';
-const AI_HEALTHCARE_URL =import.meta.env.VITE_AI_HEALTHCARE_URL || 'http://localhost:5173';
-const API_BASE_URL = 'http://localhost:5000/api';
+import React, { useState, useEffect, useCallback } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { getAuth, onAuthStateChanged, signOut } from "firebase/auth";
+import { app } from "../services/firebase";
+import "./UserDashboard.css";
+const AI_HEALTHCARE_URL =
+  import.meta.env.VITE_AI_HEALTHCARE_URL || "http://localhost:5173";
+const API_BASE_URL = "http://localhost:5000/api";
 
 const UserDashboard = () => {
   const navigate = useNavigate();
   const auth = getAuth(app);
 
-  const [userEmail, setUserEmail] = useState(localStorage.getItem('mediqUserEmail') || '');
+  const [userEmail, setUserEmail] = useState(
+    localStorage.getItem("mediqUserEmail") || "",
+  );
   const [tokens, setTokens] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,10 +25,10 @@ const UserDashboard = () => {
         : `${API_BASE_URL}/tokens`;
       const res = await fetch(url);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Failed to fetch tokens');
+      if (!res.ok) throw new Error(data.message || "Failed to fetch tokens");
       setTokens(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error('Error loading user tokens:', err);
+      console.error("Error loading user tokens:", err);
     } finally {
       setLoading(false);
     }
@@ -35,8 +38,8 @@ const UserDashboard = () => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       const resolvedEmail =
         currentUser?.email?.toLowerCase() ||
-        localStorage.getItem('mediqUserEmail')?.toLowerCase() ||
-        '';
+        localStorage.getItem("mediqUserEmail")?.toLowerCase() ||
+        "";
       setUserEmail(resolvedEmail);
       fetchUserTokens(resolvedEmail);
     });
@@ -51,14 +54,14 @@ const UserDashboard = () => {
       // ignore
       console.error(e);
     }
-    localStorage.removeItem('mediqRole');
-    localStorage.removeItem('mediqUserEmail');
-    navigate('/login');
+    localStorage.removeItem("mediqRole");
+    localStorage.removeItem("mediqUserEmail");
+    navigate("/login");
   };
 
-  const hasCanceledToken = tokens.some((t) => t.status === 'cancelled');
-  const activeCount = tokens.filter((t) => t.status !== 'cancelled').length;
-  const canceledCount = tokens.filter((t) => t.status === 'cancelled').length;
+  const hasCanceledToken = tokens.some((t) => t.status === "cancelled");
+  const activeCount = tokens.filter((t) => t.status !== "cancelled").length;
+  const canceledCount = tokens.filter((t) => t.status === "cancelled").length;
 
   return (
     <div className="user-dash-page">
@@ -67,11 +70,17 @@ const UserDashboard = () => {
           <div>
             <span className="ud-badge">Patient OPD Portal</span>
             <h1>My OPD Tokens</h1>
-            <p>{userEmail ? `Logged in as ${userEmail}` : 'Track your live appointment status'}</p>
+            <p>
+              {userEmail
+                ? `Logged in as ${userEmail}`
+                : "Track your live appointment status"}
+            </p>
           </div>
           <div className="user-dash-actions">
             <a
               href={AI_HEALTHCARE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="ud-btn ud-btn--ai"
               title="AI Clinical Hub: LLM Chat, Image Disease Prediction, Doctor Report Analysis, Precautions & Voice Symptom Input"
             >
@@ -87,7 +96,11 @@ const UserDashboard = () => {
             <Link to="/home" className="ud-btn ud-btn--primary">
               + Book New OPD
             </Link>
-            <button type="button" className="ud-btn ud-btn--danger" onClick={handleLogout}>
+            <button
+              type="button"
+              className="ud-btn ud-btn--danger"
+              onClick={handleLogout}
+            >
               Logout
             </button>
           </div>
@@ -114,8 +127,9 @@ const UserDashboard = () => {
 
         {hasCanceledToken && (
           <div className="canceled-banner" role="alert">
-            <strong>OPD request canceled</strong> — One or more of your OPD token requests was
-            canceled by the clinic/doctor. Please check details below or book another slot.
+            <strong>OPD request canceled</strong> — One or more of your OPD
+            token requests was canceled by the clinic/doctor. Please check
+            details below or book another slot.
           </div>
         )}
 
@@ -127,7 +141,7 @@ const UserDashboard = () => {
             <Link
               to="/home"
               className="ud-btn ud-btn--primary"
-              style={{ marginTop: '14px', display: 'inline-block' }}
+              style={{ marginTop: "14px", display: "inline-block" }}
             >
               Choose Speciality &amp; Book Now
             </Link>
@@ -137,12 +151,16 @@ const UserDashboard = () => {
             {tokens.map((token) => (
               <article
                 key={token._id}
-                className={`user-token-card ${token.status === 'cancelled' ? 'is-canceled' : ''}`}
+                className={`user-token-card ${token.status === "cancelled" ? "is-canceled" : ""}`}
               >
                 <div className="ut-top">
                   <span className="ut-token-no">{token.tokenNumber}</span>
-                  <span className={`ut-status ut-status--${token.status || 'pending'}`}>
-                    {token.status === 'cancelled' ? 'OPD request canceled' : token.status || 'pending'}
+                  <span
+                    className={`ut-status ut-status--${token.status || "pending"}`}
+                  >
+                    {token.status === "cancelled"
+                      ? "OPD request canceled"
+                      : token.status || "pending"}
                   </span>
                 </div>
 
@@ -152,16 +170,26 @@ const UserDashboard = () => {
                 </p>
 
                 <div className="ut-rows">
-                  <div><span>Patient</span><strong>{token.patientName}</strong></div>
-                  <div><span>Date</span><strong>{token.appointmentDate}</strong></div>
-                  <div><span>Slot Time</span><strong>{token.appointmentTime || 'As scheduled'}</strong></div>
-                  <div><span>Phone</span><strong>{token.phone}</strong></div>
+                  <div>
+                    <span>Patient</span>
+                    <strong>{token.patientName}</strong>
+                  </div>
+                  <div>
+                    <span>Date</span>
+                    <strong>{token.appointmentDate}</strong>
+                  </div>
+                  <div>
+                    <span>Slot Time</span>
+                    <strong>{token.appointmentTime || "As scheduled"}</strong>
+                  </div>
+                  <div>
+                    <span>Phone</span>
+                    <strong>{token.phone}</strong>
+                  </div>
                 </div>
 
-                {token.status === 'cancelled' && (
-                  <div className="ut-cancel-msg">
-                    OPD request canceled
-                  </div>
+                {token.status === "cancelled" && (
+                  <div className="ut-cancel-msg">OPD request canceled</div>
                 )}
               </article>
             ))}
