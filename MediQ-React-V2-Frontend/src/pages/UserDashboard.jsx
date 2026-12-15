@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
 import { app } from '../services/firebase';
 import './UserDashboard.css';
-
+const AI_HEALTHCARE_URL =import.meta.env.VITE_AI_HEALTHCARE_URL || 'http://localhost:5173';
 const API_BASE_URL = 'http://localhost:5000/api';
 
 const UserDashboard = () => {
@@ -70,6 +70,13 @@ const UserDashboard = () => {
             <p>{userEmail ? `Logged in as ${userEmail}` : 'Track your live appointment status'}</p>
           </div>
           <div className="user-dash-actions">
+            <a
+              href={AI_HEALTHCARE_URL}
+              className="ud-btn ud-btn--ai"
+              title="AI Clinical Hub: LLM Chat, Image Disease Prediction, Doctor Report Analysis, Precautions & Voice Symptom Input"
+            >
+              ✦ AI Clinical Hub
+            </a>
             <button
               type="button"
               className="ud-btn ud-btn--light"

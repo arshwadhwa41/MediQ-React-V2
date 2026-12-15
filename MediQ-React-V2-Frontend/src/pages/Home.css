@@ -891,3 +891,18 @@ body {
     padding: 32px 18px;
   }
 }
+
+
+.nav-links a.nav-pill-ai {
+  background: var(--lg-soft);
+  border: 1.5px solid var(--lg-border);
+  color: var(--dg-primary);
+  font-weight: 800;
+}
+
+.nav-links a.nav-pill-ai:hover {
+  background: var(--sky-soft);
+  border-color: var(--sky-bright);
+  color: var(--sky-primary);
+  transform: translateY(-1px);
+}

@@ -16,11 +16,20 @@ const Login = () => {
 
   const auth = getAuth(app);
 
-  const syncRoleAndNavigate = (role, userEmail, targetRoute) => {
+  const completeLogin = (role, userEmail, targetRoute) => {
+    const normalizedEmail = userEmail.trim().toLowerCase();
     localStorage.setItem('mediqRole', role);
-    localStorage.setItem('mediqUserEmail', userEmail);
+    localStorage.setItem('mediqUserEmail', normalizedEmail);
     window.dispatchEvent(new Event('mediq-auth-change'));
+
     navigate(targetRoute, { replace: true });
+
+    // Hard fallback if router guard lags behind state update
+    setTimeout(() => {
+      if (window.location.pathname !== targetRoute) {
+        window.location.assign(targetRoute);
+      }
+    }, 80);
   };
 
   const handleSubmit = async (e) => {
@@ -38,7 +47,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      // 1. Strict Admin / Doctor RBAC check first
+      // 1. Admin / Doctor RBAC check first
       if (cleanEmail === ADMIN_EMAIL.toLowerCase()) {
         if (cleanPassword !== ADMIN_PASS) {
           setError('Invalid admin/doctor credentials.');
@@ -49,30 +58,29 @@ const Login = () => {
         try {
           await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
         } catch (firebaseAdminErr) {
-          // Ensure a stale normal user session does not linger if admin isn't in Firebase yet
+          // Clear any leftover normal user session if admin account isn't in Firebase
           try {
             await signOut(auth);
-          } catch (e) {
-            // ignore signOut cleanup error
-            console.error(e);
+          } catch (signOutErr) {
+            console.error(signOutErr);
           }
-          console.warn('Firebase admin sign-in fallback used:', firebaseAdminErr.code);
+          console.warn('Admin local RBAC fallback active:', firebaseAdminErr.code);
         }
 
-        syncRoleAndNavigate('admin', cleanEmail, '/admin-dashboard');
+        completeLogin('admin', cleanEmail, '/admin-dashboard');
         return;
       }
 
-      // 2. Normal Patient / User Firebase Login (explicitly non-admin)
+      // 2. Normal Patient / User Firebase Login
       const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
       const loggedInEmail = (userCredential.user.email || cleanEmail).toLowerCase();
 
       if (loggedInEmail === ADMIN_EMAIL.toLowerCase()) {
-        syncRoleAndNavigate('admin', loggedInEmail, '/admin-dashboard');
+        completeLogin('admin', loggedInEmail, '/admin-dashboard');
         return;
       }
 
-      syncRoleAndNavigate('user', loggedInEmail, '/home');
+      completeLogin('user', loggedInEmail, '/home');
     } catch (err) {
       console.error('Login Error:', err);
       if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
